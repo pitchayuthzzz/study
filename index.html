@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตารางเรียน IT Engineer</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b7285">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ตารางเรียน IT">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* layout: one calm column; progress summary first, next session card, then 16 collapsible weeks */
+:root{--bg:#f3f6f8;--card:#ffffff;--ink:#16222d;--muted:#5c6b78;--line:#d8e0e6;--accent:#0b7285;--accent-ink:#ffffff;--done:#2b8a4e;--soft:#e3f1f4;--font:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171d;--card:#17222b;--ink:#e6edf2;--muted:#9bacb9;--line:#2a3a46;--accent:#4cc0d4;--accent-ink:#06222a;--done:#5dc783;--soft:#173340;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f171d;--card:#17222b;--ink:#e6edf2;--muted:#9bacb9;--line:#2a3a46;--accent:#4cc0d4;--accent-ink:#06222a;--done:#5dc783;--soft:#173340;color-scheme:dark}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6}
+*{box-sizing:border-box}
+a{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main style="max-width:760px;margin:0 auto;padding:20px 16px 56px">
+
+<style>
+.top h1{font-size:1.5rem;line-height:1.3;margin:0 0 4px;text-wrap:balance}
+.top p{margin:0;color:var(--muted);font-size:.95rem}
+.sum{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+.sumrow{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline}
+.big{font-family:var(--mono);font-size:1.7rem;font-weight:500;font-variant-numeric:tabular-nums}
+.lbl{color:var(--muted);font-size:.85rem}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--done);border-radius:99px;transition:width .3s}
+</style>
+<header class="top">
+  <h1>ตารางเรียน IT Engineer 16 สัปดาห์</h1>
+  <p>ธ.ค. 2026 ถึง มี.ค. 2027 · จันทร์ พุธ ศุกร์ วันละ 1 ชม. และเสาร์-อาทิตย์รวม 3 ชม.</p>
+</header>
+<section class="sum" aria-label="ความคืบหน้า">
+  <div class="sumrow">
+    <div><div class="big" id="pct">0%</div><div class="lbl">ความคืบหน้ารวม</div></div>
+    <div><div class="big" id="cnt">0/64</div><div class="lbl">ครั้งที่เรียนแล้ว</div></div>
+    <div><div class="big" id="plan">-</div><div class="lbl" id="planlbl">สัปดาห์ตามแผน</div></div>
+  </div>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="pbar"><i id="pfill"></i></div>
+</section>
+
+<style>
+.next{margin-top:16px;background:var(--soft);border:1px solid var(--accent);border-radius:14px;padding:16px}
+.next h2{font-size:1.05rem;margin:0 0 2px}
+.next .when{color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.items{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.items li{display:flex;gap:8px;align-items:baseline}
+.tag{font-family:var(--mono);font-size:.75rem;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--muted);white-space:nowrap}
+.btn{font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.btn:focus-visible,.wk summary:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+<section class="next" id="next" aria-live="polite"></section>
+
+<style>
+.wks{margin-top:20px;display:grid;gap:10px}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.wk summary{cursor:pointer;list-style:none;padding:12px 14px;display:flex;justify-content:space-between;gap:12px;align-items:center;border-radius:12px}
+.wk summary::-webkit-details-marker{display:none}
+.wk .t{font-weight:600}
+.wk .d{color:var(--muted);font-size:.8rem}
+.wk .m{font-family:var(--mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.wk.full .m{color:var(--done)}
+.wk.cur{border-color:var(--accent)}
+.ses{border-top:1px solid var(--line);padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+.ses input{width:20px;height:20px;margin-top:3px;accent-color:var(--done)}
+.ses .h{font-weight:500}
+.ses.done .h{color:var(--muted);text-decoration:line-through}
+.ses .items{grid-column:2;margin:4px 0 0}
+</style>
+<section class="wks" id="wks" aria-label="รายสัปดาห์"></section>
+
+<section class="sync">
+  <h2>ย้ายความคืบหน้าระหว่างคอมกับ iPhone</h2>
+  <p class="lbl">ความคืบหน้าเก็บในแต่ละเครื่องแยกกัน กด "สร้างรหัส" ในเครื่องที่เรียนล่าสุด แล้วนำรหัสไปวางในอีกเครื่อง (ส่งให้ตัวเองทาง LINE Keep ได้) แล้วกด "ใช้รหัสนี้"</p>
+  <textarea id="code" rows="3" placeholder="รหัสความคืบหน้า" aria-label="รหัสความคืบหน้า"></textarea>
+  <div class="row"><button class="btn" id="mk" type="button">สร้างรหัส</button><button class="btn alt" id="ap" type="button">ใช้รหัสนี้</button></div>
+  <p class="lbl" id="msg" aria-live="polite"></p>
+</section>
+<style>
+.sync{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.sync h2{font-size:1rem;margin:0 0 4px}
+.sync textarea{width:100%;font-family:var(--mono);font-size:.8rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0}
+.row{display:flex;gap:8px}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--accent)}
+</style>
+<p class="lbl" style="margin-top:16px">ลิงก์ของแต่ละวันเป็นการค้นหาบน YouTube ในช่อง Jeremy's IT Lab หรือหน้าเรียนของ Microsoft และ Linux Journey</p>
+</main>
+
+<script>
+(function(){
+var START=new Date(2026,11,7); // จันทร์ 7 ธ.ค. 2026
+var KEY="study-progress-v1";
+var YT="https://www.youtube.com/results?search_query=";
+function yt(n,t){return {tag:"Day "+n,text:t,url:YT+encodeURIComponent("Jeremy's IT Lab Free CCNA Day "+n+" "+t)};}
+function lab(n,t){return {tag:"Lab",text:"Day "+n+" "+t,url:YT+encodeURIComponent("Jeremy's IT Lab Free CCNA Day "+n+" "+t+" lab")};}
+function lj(t){return {tag:"Linux",text:"Linux Journey: "+t,url:"https://labex.io/linuxjourney"};}
+function az(t,u){return {tag:"Azure",text:t,url:u||"https://learn.microsoft.com/learn/paths/azure-fundamentals"};}
+function tx(tag,t,u){return {tag:tag,text:t,url:u||""};}
+var FC="https://jeremysitlab.com/flashcards-labs";
+var AD="https://learn.microsoft.com/en-us/search/?terms="+encodeURIComponent("Active Directory Domain Services");
+var SG="https://learn.microsoft.com/certifications/resources/study-guides/az-900";
+var W=[
+ [[lab(13,"Subnetting 1 (ทวนเร็ว)")],[yt(14,"Subnetting 2"),lab(15,"VLSM")],[lab(16,"VLAN 1"),lab(17,"VLAN 2"),lab(18,"VLAN 3")],[tx("VM","ติดตั้ง VirtualBox + Ubuntu Server"),lj("Getting started")]],
+ [[lab(11,"static routes")],[lab(24,"floating static route")],[lab(26,"OSPF 1"),lab(27,"OSPF 2"),lab(28,"OSPF 3")],[lj("Command line"),lj("Text-fu บน VM")]],
+ [[lab(34,"Standard ACL")],[lab(35,"Extended ACL")],[lab(44,"static NAT"),lab(45,"dynamic NAT")],[tx("Lab","สร้าง lab รวม VLAN + inter-VLAN + OSPF + NAT + ACL + DHCP"),lj("เรียนต่อ")]],
+ [[lab(39,"DHCP")],[tx("Flashcards","ทวน flashcards ของคอร์ส",FC)],[tx("Lab","ทำ lab รวมใหม่โดยไม่ดูเฉลย")],[tx("Test","ลองข้อสอบจำลอง CCNA (เช่น Boson ExSim มีค่าใช้จ่าย) แล้วจดหัวข้อที่อ่อน")]],
+ [[yt(20,"Spanning Tree Protocol part 1")],[yt(21,"Spanning Tree Protocol part 2"),lab(21,"PVST+")],[yt(22,"Rapid Spanning Tree"),lab(22,"RSTP")],[yt(23,"EtherChannel"),lab(23,"EtherChannel"),lj("เรียนต่อ")]],
+ [[yt(29,"First hop redundancy HSRP")],[yt(31,"IPv6 part 1"),lab(31,"IPv6")],[yt(32,"IPv6 part 2"),lab(32,"IPv6")],[yt(33,"IPv6 part 3"),lab(33,"IPv6"),yt(30,"TCP and UDP Wireshark")]],
+ [[yt(36,"CDP and LLDP"),yt(37,"NTP")],[yt(38,"DNS"),yt(40,"SNMP")],[yt(41,"Syslog")],[yt(42,"SSH"),yt(43,"FTP and TFTP"),tx("Lab","ทำ lab ของทั้งสัปดาห์")]],
+ [[yt(46,"QoS part 1")],[yt(47,"QoS part 2")],[yt(48,"Security fundamentals")],[yt(49,"Port security"),yt(50,"DHCP snooping"),lj("เรียนต่อ")]],
+ [[az("Azure ส่วนที่ 1: Describe cloud concepts (โมดูลแรก)")],[az("Azure ส่วนที่ 1 (โมดูลถัดไป)")],[az("Azure ส่วนที่ 1 (จบส่วน)")],[tx("VM","ติดตั้ง Windows Server (เวอร์ชันทดลองของ Microsoft) ใน VirtualBox")]],
+ [[az("Azure ส่วนที่ 2: architecture and services (เริ่ม)")],[az("Azure ส่วนที่ 2 (ต่อ)")],[az("Azure ส่วนที่ 2 (ต่อ)")],[tx("AD","ติดตั้ง Active Directory Domain Services และ DNS",AD)]],
+ [[az("Azure ส่วนที่ 2 (จบส่วน)")],[az("Azure ส่วนที่ 3: management and governance (เริ่ม)")],[az("Azure ส่วนที่ 3 (ต่อ)")],[tx("AD","เพิ่ม DHCP role สร้าง user/OU และ join เครื่อง Windows ลูกเข้า domain",AD)]],
+ [[az("Azure ส่วนที่ 3 (ต่อ)")],[az("Azure ส่วนที่ 3 (จบส่วน)")],[tx("Review","ทวนหัวข้อ Azure ที่อ่อน")],[tx("AD","Group Policy พื้นฐาน และเขียนสรุป lab domain 1-2 หน้า",AD)]],
+ [[tx("AZ-900","ทวนตาม study guide",SG)],[tx("AZ-900","ทำ Practice Assessment ฟรีของ Microsoft",SG)],[tx("Review","ทวนข้อที่ผิด")],[tx("CV","ปรับเรซูเม่ และสรุปผลงานฝึกงานเป็นตัวเลข")]],
+ [[tx("AZ-900","ทำ Practice Assessment รอบสอง",SG)],[tx("Review","ทวนข้อที่ผิด")],[tx("English","ซ้อมตอบสัมภาษณ์เป็นภาษาอังกฤษกับ AI (เสียง)")],[tx("AZ-900","จองสอบ AZ-900"),tx("English","สรุป lab Network เป็นภาษาอังกฤษ")]],
+ [[tx("Review","ทวนเบาๆ")],[tx("AZ-900","สอบ AZ-900")],[tx("Interview","ซ้อมคำถามสัมภาษณ์สาย Network/System")],[tx("Flashcards","ทบทวน flashcards CCNA",FC)]],
+ [[tx("AZ-900","เผื่อเวลาสอบซ้ำถ้าไม่ผ่าน")],[tx("CV","ปรับเรซูเม่และผลงาน")],[tx("Jobs","สมัครงานที่ยังเปิดรับ")],[tx("CCNA","ประเมินว่าพร้อมสอบ CCNA หรือยัง")]]
+];
+var WHEN=["จันทร์","พุธ","ศุกร์","เสาร์-อาทิตย์ (3 ชม.)"];
+var state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){state={};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function sid(w,s){return w+"-"+s;}
+function fmt(d){return d.getDate()+"/"+(d.getMonth()+1);}
+function weekRange(w){var a=new Date(START.getTime()+w*7*864e5),b=new Date(a.getTime()+6*864e5);return fmt(a)+" - "+fmt(b);}
+function itemsEl(arr){
+  var ul=document.createElement("ul");ul.className="items";
+  arr.forEach(function(it){
+    var li=document.createElement("li");
+    var tg=document.createElement("span");tg.className="tag";tg.textContent=it.tag;li.appendChild(tg);
+    if(it.url){var a=document.createElement("a");a.href=it.url;a.target="_blank";a.rel="noopener";a.textContent=it.text;li.appendChild(a);}
+    else{var sp=document.createElement("span");sp.textContent=it.text;li.appendChild(sp);}
+    ul.appendChild(li);
+  });
+  return ul;
+}
+function currentWeek(){
+  var d=Math.floor((Date.now()-START.getTime())/864e5);
+  if(d<0)return -1;
+  return Math.min(15,Math.floor(d/7));
+}
+function render(){
+  var total=W.length*4,done=0,nextW=-1,nextS=-1;
+  for(var w=0;w<W.length;w++)for(var s=0;s<4;s++){
+    if(state[sid(w,s)])done++; else if(nextW<0){nextW=w;nextS=s;}
+  }
+  var pct=Math.round(done/total*100);
+  document.getElementById("pct").textContent=pct+"%";
+  document.getElementById("cnt").textContent=done+"/"+total;
+  document.getElementById("pfill").style.width=pct+"%";
+  document.getElementById("pbar").setAttribute("aria-valuenow",pct);
+  var cw=currentWeek();
+  document.getElementById("plan").textContent=cw<0?"-":String(cw+1);
+  document.getElementById("planlbl").textContent=cw<0?"ยังไม่ถึงวันเริ่ม (7 ธ.ค.)":"สัปดาห์ตามแผน";
+  var nx=document.getElementById("next");nx.textContent="";
+  if(nextW<0){
+    var h=document.createElement("h2");h.textContent="เรียนครบทั้ง 16 สัปดาห์แล้ว";nx.appendChild(h);
+  }else{
+    var h2=document.createElement("h2");h2.textContent="ครั้งต่อไป: สัปดาห์ที่ "+(nextW+1)+" "+WHEN[nextS];nx.appendChild(h2);
+    var wh=document.createElement("div");wh.className="when";wh.textContent=weekRange(nextW);nx.appendChild(wh);
+    nx.appendChild(itemsEl(W[nextW][nextS]));
+    var b=document.createElement("button");b.className="btn";b.type="button";b.textContent="เรียนครั้งนี้เสร็จแล้ว";
+    b.onclick=function(){state[sid(nextW,nextS)]=true;save();render();};
+    nx.appendChild(b);
+  }
+  var host=document.getElementById("wks");
+  var open={};Array.prototype.forEach.call(host.querySelectorAll("details"),function(el){open[el.dataset.w]=el.open;});
+  host.textContent="";
+  W.forEach(function(sessions,w){
+    var n=0;for(var s=0;s<4;s++)if(state[sid(w,s)])n++;
+    var det=document.createElement("details");det.dataset.w=w;
+    det.className="wk"+(n===4?" full":"")+(w===cw?" cur":"");
+    det.open=open[w]!==undefined?open[w]:(w===(nextW<0?15:nextW));
+    var sm=document.createElement("summary");
+    var l=document.createElement("div");
+    var t=document.createElement("div");t.className="t";t.textContent="สัปดาห์ที่ "+(w+1);
+    var d=document.createElement("div");d.className="d";d.textContent=weekRange(w);
+    l.appendChild(t);l.appendChild(d);
+    var m=document.createElement("div");m.className="m";m.textContent=n+"/4";
+    sm.appendChild(l);sm.appendChild(m);det.appendChild(sm);
+    sessions.forEach(function(items,s){
+      var row=document.createElement("div");row.className="ses"+(state[sid(w,s)]?" done":"");
+      var cb=document.createElement("input");cb.type="checkbox";cb.id="c"+w+"_"+s;cb.checked=!!state[sid(w,s)];
+      cb.onchange=function(){if(cb.checked)state[sid(w,s)]=true;else delete state[sid(w,s)];save();render();};
+      var lb=document.createElement("label");lb.className="h";lb.htmlFor=cb.id;lb.textContent=WHEN[s];
+      row.appendChild(cb);row.appendChild(lb);
+      row.appendChild(itemsEl(items));
+      det.appendChild(row);
+    });
+    host.appendChild(det);
+  });
+}
+render();
+var codeEl=document.getElementById("code"),msg=document.getElementById("msg");
+document.getElementById("mk").onclick=function(){
+  var keys=Object.keys(state).filter(function(k){return state[k];});
+  codeEl.value="STUDY1:"+keys.join(",");
+  codeEl.select();
+  try{navigator.clipboard.writeText(codeEl.value);msg.textContent="สร้างรหัสแล้ว และคัดลอกให้แล้ว";}catch(e){msg.textContent="สร้างรหัสแล้ว กดค้างที่ช่องแล้วคัดลอก";}
+};
+document.getElementById("ap").onclick=function(){
+  var v=codeEl.value.trim();
+  if(v.indexOf("STUDY1:")!==0){msg.textContent="รหัสไม่ถูกต้อง";return;}
+  var ks=v.slice(7).split(",").filter(function(k){return /^\d+-\d+$/.test(k);});
+  state={};ks.forEach(function(k){state[k]=true;});save();render();msg.textContent="ใช้รหัสแล้ว ("+ks.length+" ครั้ง)";
+};
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+})();
+</script>
+</body>
+</html>
