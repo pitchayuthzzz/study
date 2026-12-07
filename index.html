@@ -27,7 +27,7 @@ a{color:var(--accent)}
 </style>
 </head>
 <body>
-<main style="max-width:760px;margin:0 auto;padding:20px 16px 56px">
+<main style="max-width:1180px;margin:0 auto;padding:20px 16px 56px">
 
 <style>
 .top h1{font-size:1.5rem;line-height:1.3;margin:0 0 4px;text-wrap:balance}
@@ -62,6 +62,30 @@ a{color:var(--accent)}
 .btn{font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
 .btn:focus-visible,.wk summary:focus-visible,input[type=checkbox]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style>
+<style>
+.layout{display:grid;gap:16px;margin-top:0}
+@media(min-width:980px){.layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.player{position:sticky;top:12px}}
+.player{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.ptabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ptab{font:inherit;font-size:.85rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:4px 12px;cursor:pointer}
+.ptab[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.vwrap{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#cbd5dc;padding:16px;font-size:.95rem}
+.hint{margin:10px 0 0;font-size:.9rem}
+.pbtn{font:inherit;font-size:.75rem;background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:0 8px;margin-left:6px;cursor:pointer}
+</style>
+<div class="layout">
+<aside class="player" id="player" aria-label="จอเรียน">
+  <div class="ptabs" role="group" aria-label="เลือกชุดวิดีโอ">
+    <button class="ptab" type="button" data-p="main" aria-pressed="true">คอร์สหลัก</button>
+    <button class="ptab" type="button" data-p="lab" aria-pressed="false">Lab Packet Tracer (ชุดเก่า)</button>
+  </div>
+  <div class="vwrap" id="vwrap"><div class="vempty" id="vempty">กดปุ่ม ▶ ข้างรายการเรียนที่เป็นวิดีโอ เพื่อเปิดเรียนในจอนี้</div></div>
+  <p class="hint" id="hint">เลือกตอนจากรายการในเครื่องเล่น (ปุ่มรายการวิดีโอมุมขวาบนของเครื่องเล่น) แล้วหาตามชื่อหัวข้อ</p>
+  <p class="lbl" style="margin:6px 0 0">วิดีโอไม่ขึ้น? <a id="ytlink" href="#" target="_blank" rel="noopener">เปิดชุดนี้บน YouTube</a> · ตอนที่ซับไทยไม่ขึ้น กดไอคอนตั้งค่า (ฟันเฟือง) เลือก Subtitles แล้ว Auto-translate เป็น Thai</p>
+</aside>
+<div class="col">
 <section class="next" id="next" aria-live="polite"></section>
 
 <style>
@@ -97,6 +121,8 @@ a{color:var(--accent)}
 .btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--accent)}
 </style>
 <p class="lbl" style="margin-top:16px">ลิงก์ของแต่ละวันเป็นการค้นหาบน YouTube ในช่อง Jeremy's IT Lab หรือหน้าเรียนของ Microsoft และ Linux Journey</p>
+</div>
+</div>
 </main>
 
 <script>
@@ -104,8 +130,8 @@ a{color:var(--accent)}
 var START=new Date(2026,11,7); // จันทร์ 7 ธ.ค. 2026
 var KEY="study-progress-v1";
 var YT="https://www.youtube.com/results?search_query=";
-function yt(n,t){return {tag:"Day "+n,text:t,url:YT+encodeURIComponent("Jeremy's IT Lab Free CCNA Day "+n+" "+t)};}
-function lab(n,t){return {tag:"Lab",text:"Day "+n+" "+t,url:YT+encodeURIComponent("Jeremy's IT Lab Free CCNA Day "+n+" "+t+" lab")};}
+function yt(n,t){return {vid:1,hint:"Day "+n+" "+t,tag:"Day "+n,text:t,url:YT+encodeURIComponent("Jeremy's IT Lab Free CCNA Day "+n+" "+t)};}
+function lab(n,t){return {vid:1,hint:"Day "+n+" "+t+" (Lab)",tag:"Lab",text:"Day "+n+" "+t,url:YT+encodeURIComponent("Jeremy's IT Lab Free CCNA Day "+n+" "+t+" lab")};}
 function lj(t){return {tag:"Linux",text:"Linux Journey: "+t,url:"https://labex.io/linuxjourney"};}
 function az(t,u){return {tag:"Azure",text:t,url:u||"https://learn.microsoft.com/learn/paths/azure-fundamentals"};}
 function tx(tag,t,u){return {tag:tag,text:t,url:u||""};}
@@ -144,6 +170,7 @@ function itemsEl(arr){
     var tg=document.createElement("span");tg.className="tag";tg.textContent=it.tag;li.appendChild(tg);
     if(it.url){var a=document.createElement("a");a.href=it.url;a.target="_blank";a.rel="noopener";a.textContent=it.text;li.appendChild(a);}
     else{var sp=document.createElement("span");sp.textContent=it.text;li.appendChild(sp);}
+    if(it.vid){var pb=document.createElement("button");pb.type="button";pb.className="pbtn";pb.textContent="\u25B6 \u0e40\u0e1b\u0e34\u0e14\u0e43\u0e19\u0e2b\u0e19\u0e49\u0e32\u0e19\u0e35\u0e49";pb.onclick=function(){openPlayer(it.hint);};li.appendChild(pb);}
     ul.appendChild(li);
   });
   return ul;
@@ -205,6 +232,27 @@ function render(){
   });
 }
 render();
+var PL={main:"PLxbwE86jKRgMpuZuLBivzlM8s2Dk5lXBQ",lab:"PLxbwE86jKRgMQ4HTuaJ7yQgA2BoNwY9ct"};
+var cur="main",loaded=false;
+function setLink(){document.getElementById("ytlink").href="https://www.youtube.com/playlist?list="+PL[cur];}
+function loadPlayer(){
+  var w=document.getElementById("vwrap");w.textContent="";
+  var f=document.createElement("iframe");
+  f.src="https://www.youtube-nocookie.com/embed/videoseries?list="+PL[cur];
+  f.title="\u0e08\u0e2d\u0e40\u0e23\u0e35\u0e22\u0e19";
+  f.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+  f.setAttribute("allowfullscreen","");f.referrerPolicy="strict-origin-when-cross-origin";
+  w.appendChild(f);loaded=true;setLink();
+}
+function openPlayer(h){
+  document.getElementById("hint").textContent="\u0e2b\u0e32\u0e15\u0e2d\u0e19\u0e19\u0e35\u0e49\u0e43\u0e19\u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e02\u0e2d\u0e07\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e40\u0e25\u0e48\u0e19: "+h;
+  if(!loaded)loadPlayer();
+  document.getElementById("player").scrollIntoView({behavior:"smooth",block:"start"});
+}
+Array.prototype.forEach.call(document.querySelectorAll(".ptab"),function(b){
+  b.onclick=function(){cur=b.dataset.p;Array.prototype.forEach.call(document.querySelectorAll(".ptab"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});loadPlayer();};
+});
+setLink();
 var codeEl=document.getElementById("code"),msg=document.getElementById("msg");
 document.getElementById("mk").onclick=function(){
   var keys=Object.keys(state).filter(function(k){return state[k];});
